@@ -7,10 +7,12 @@ import { allColumnSlugs } from "@/lib/columns";
  *    **자동으로 붙어야** 한다 - 손으로 적으면 발행할 때마다 빠뜨린다.
  */
 /**
- * ★ 1시간마다 다시 만든다. 전에는 배포할 때 한 번 굽고 끝이라 새 칼럼이 사이트맵에 안 들어갔다.
- *   어드민 발행 시에는 /api/revalidate 가 즉시 비운다(REVALIDATE_SECRET 이 있을 때).
+ * ★ 요청마다 DB 에서 새로 만든다(2026-12-06).
+ *   전에는 1시간 ISR + 어드민 발행 웹훅(/api/revalidate)에 기댔는데, 운영에서 사이트맵이 11/23 에 굳어
+ *   이후 발행한 칼럼 30건이 빠져 있었다(웹훅은 404 — 이 사이트 Vercel 에 REVALIDATE_SECRET 이 어드민과 다르다).
+ *   사이트맵은 검색엔진만 가끔 읽으므로 매번 조회해도 부담이 없다.
  */
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const base = siteConfig.url.replace(/\/$/, "");
